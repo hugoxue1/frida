@@ -61,6 +61,14 @@ RULE13_PAT = NUL + b"frida" + NUL
 RULE13_REP = NUL + b"fs217" + NUL
 RULE14_PAT = NUL + b"frida-" + NUL
 RULE14_REP = NUL + b"fs217-" + NUL
+# rule 16 (1207 Agent B 定位): 会话/回退套接字名前缀 "/frida-<guid>", 带前导斜杠的
+# 独立词条 (server 654822 + helper-32 46966658 两处, helper-process.vala:324 /
+# helper-backend.vala:1254); 地址作为数据传 bind/connect 双端 -> 天然自洽;
+# unix:abstract= (GIO scheme 关键字) 禁止 patch
+RULE16_PAT = b"/frida-" + NUL
+RULE16_REP = b"/fs217-" + NUL
+HELPER_START = 46896208   # region9: 内嵌 frida-helper-32 ELF (1207 ELF 区域映射实测)
+HELPER_END = 48776656
 
 AGENT_RULES_ALL = [
     (rb"gum-js-loop", rb"ckb-js-loop"),          # 1 线程名
@@ -118,9 +126,12 @@ def apply_region(buf, start, end, rules, label):
 
 grand = 0
 grand += apply_region(data, 0, SERVER_END,
-                      [(RULE14_PAT, RULE14_REP)], "server(r14 会话套接字前缀)")
+                      [(RULE14_PAT, RULE14_REP), (RULE16_PAT, RULE16_REP)],
+                      "server(r14 临时目录名前缀 + r16 会话套接字前缀)")
 grand += apply_region(data, SERVER_END, A64_END, AGENT_RULES, "agent64")
 grand += apply_region(data, A64_END, A32_END, AGENT_RULES, "agent32")
+grand += apply_region(data, HELPER_START, HELPER_END,
+                      [(RULE16_PAT, RULE16_REP)], "helper-32(r16)")
 
 if len(data) != orig_len:
     print("FATAL: 等长破坏! %d != %d" % (len(data), orig_len))
