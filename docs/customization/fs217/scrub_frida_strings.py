@@ -1,39 +1,39 @@
 #!/usr/bin/env python3
-"""等长二进制终擦: frida→fs217 / Frida→Fs217 / FRIDA→FS217 (1209)
+"""等长二进制终擦 (多态令牌版, 1209)
 
-用途: frida 16.7.19 源码重建产物的收尾擦除——编译期路径已由
--ffile-prefix-map 处理, 本脚本兜底 SDK 预编译数据里烙印的 frida CI 路径
-(如 /__w/frida/frida/deps/...) 与任何其他残留。
+用法: python3 scrub_frida_strings.py [--token TOK] <二进制...>
+  默认 token=fs217 (兼容 fs217d 世代); 多态构建传本次令牌。
 
-安全设计:
-- 全部等长替换, 不破坏 ELF offset
-- Frida 仅在后面不是 'y' 时替换 —— "Friday"(星期词, glib 日期数据) 保留
-- 替换前后 md5 打印, 尺寸必须不变 (assert)
-
-用法: python3 scrub_frida_strings.py <二进制文件> [更多二进制...]
+替换: frida→<tok> / Frida→<Tok>(排除 Friday) / FRIDA→<TOKUP>
+安全: 全部等长, md5 前后打印, 尺寸 assert 不变。
 """
 import hashlib
 import re
 import sys
 
-def scrub(path):
+def scrub(path, tok):
     d = open(path, "rb").read()
     orig_md5 = hashlib.md5(d).hexdigest()
     orig_len = len(d)
     n1 = len(re.findall(rb"frida", d))
-    d = re.sub(rb"frida", b"fs217", d)
+    d = re.sub(rb"frida", tok.encode(), d)
     n2 = len(re.findall(rb"Frida(?!y)", d))
-    d = re.sub(rb"Frida(?!y)", b"Fs217", d)
+    d = re.sub(rb"Frida(?!y)", tok.capitalize().encode(), d)
     n3 = d.count(b"FRIDA")
-    d = d.replace(b"FRIDA", b"FS217")
+    d = d.replace(b"FRIDA", tok.upper().encode())
     assert len(d) == orig_len, "size changed?!"
     open(path, "wb").write(d)
     print("%s: frida=%d Frida=%d FRIDA=%d -> md5 %s -> %s (%d bytes)" % (
         path, n1, n2, n3, orig_md5, hashlib.md5(d).hexdigest(), len(d)))
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
+    args = sys.argv[1:]
+    tok = "fs217"
+    if args and args[0] == "--token":
+        tok = args[1]
+        args = args[2:]
+    if not args:
         print(__doc__)
         sys.exit(1)
-    for p in sys.argv[1:]:
-        scrub(p)
+    for p in args:
+        scrub(p, tok)
