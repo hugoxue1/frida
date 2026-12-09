@@ -1,0 +1,7 @@
+fs217e_poly.so (server, 53698272 bytes, 2026-12-09, token=jrflw/uwkh5)
+b411d439bebcf482d497e880b87eb1a1
+
+fs217e_poly_agent64.so (agent64, 25531688 bytes, 2026-12-09)
+a235c06d1337e2dc15d6230da6cff5ef
+
+status: 现役产线标准件 (1209 真机验收全绿: 冒烟/深检/T2 全过)

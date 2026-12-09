@@ -9,7 +9,8 @@
 - 基线：官方 frida-server-16.7.19-android-arm64（md5 `aacafb778fc2eb8e5be4ab76c6539a21`）
 - **fs217c**（当前候选/已过淘宝 sign 流回归）：11 规则等长 patch **2564 处**，字节数零变化，
   md5 `355e30e7b4e4aeedee666d2eb9427cd3`（见 fs217c_md5.txt）
-- **fs217d**（1209 源码重建, 指纹残留 0 含协议锁定族清零）：server `ee21aa8d…` + agent64 `8ec5faaa…`（见 fs217d_md5.txt；
+- **fs217e**（1209 多态随机化, **现役产线标准件**）：每构建随机令牌(本版 jrflw/uwkh5), frida 全族=0+静态签名失效, PC WS UA 随令牌；server `b411d439…` + agent64 `a235c06d…`（见 fs217e_md5.txt）；真机验收全绿(T2 淘宝 300s 存活+sign 流 err=0)；全流程见 REBUILD.md, 令牌登记=poly_registry.txt
+- **fs217d**（1209 源码重建, **已降备用**——被 fs217e 接管）：server `ee21aa8d…` + agent64 `8ec5faaa…`（见 fs217d_md5.txt；
   全流程见 REBUILD.md）——⏳ 真机验收中，通过后接管 fs217c 产线角色
 
 ## 规则速查（agent 区 = 内嵌 agent64/agent32 明文体）
