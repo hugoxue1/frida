@@ -32,7 +32,12 @@
 1. 注入入口符号 `frida_agent_main` 三区保持原名（`.gnu.hash` 预计算哈希，只改 `.dynstr` 必失败）
 2. `re.frida.*`/`re/frida/*` 协议错误名与对象路径保护不改
 3. 裸 `gum` 子串严禁碰（agent 内 JS 含 `argument` ×249+ 会误伤）
-4. server 区独立 `frida-` 词条 = 临时目录名模板（system.vala），可改；
+4. 🔴🔴 **单 server 纪律 v2（1209 复发实证）**：同设备同刻只允许一个 fs217/frida server；
+   遗留实例可能在**非默认端口**（如 `-l 127.0.0.1:27555`）——查杀必须进程名面+端口面双向
+   （`ps -A | grep -iE fs217|frida` + `netstat -tlnp`），换版本 = 全杀→**重启设备**（zygote
+   驻留 agent 只能重启清，否则所有新生 App 秒闪退）→单启→闪退检查→冒烟。多 AI 会话共用
+   设备时启动前先协调。诊断技巧：`/proc/<pid>/cmdline` 还原启动命令。
+5. server 区独立 `frida-` 词条 = 临时目录名模板（system.vala），可改；
    **会话套接字前缀 = 带斜杠 `/frida-`**（server 654822 + helper-32 46966658 两处独立词条，
    地址作为数据传双端、天然自洽）——rule 16 待做，见 fs217外置线patch记录 §2.7b
 
