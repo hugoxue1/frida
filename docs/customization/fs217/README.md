@@ -9,6 +9,8 @@
 - 基线：官方 frida-server-16.7.19-android-arm64（md5 `aacafb778fc2eb8e5be4ab76c6539a21`）
 - **fs217c**（当前候选/已过淘宝 sign 流回归）：11 规则等长 patch **2564 处**，字节数零变化，
   md5 `355e30e7b4e4aeedee666d2eb9427cd3`（见 fs217c_md5.txt）
+- **fs217d**（1209 源码重建, 指纹残留 0 含协议锁定族清零）：server `ee21aa8d…` + agent64 `8ec5faaa…`（见 fs217d_md5.txt；
+  全流程见 REBUILD.md）——⏳ 真机验收中，通过后接管 fs217c 产线角色
 
 ## 规则速查（agent 区 = 内嵌 agent64/agent32 明文体）
 
@@ -20,7 +22,7 @@
 | NUL+`frida`+NUL→NUL+`fs217`+NUL | 独立词条（线程池名 `pool-%s` 拼接源） |
 | `frida-`→`fs217-` | sourcemap/源码路径族+日志域名族 |
 
-## 🔴 禁用规则（真机二分实锤，勿再试）
+## 🔴 禁用规则（真机二分实锤，勿再试——适用 fs217b/c 二进制补丁线；fs217d 源码线已突破, 前提 PC 同步补丁）
 
 - `frida:rpc` 改名 = 枚举超时（PC 端 frida-python 同名硬编码）
 - 泛化 `frida`/`Frida` 改名 = 枚举超时（未知 server↔agent 协议串）
